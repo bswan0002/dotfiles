@@ -41,7 +41,7 @@ _load_nvm() {
     print -u2 'NVM initialization script not found.'
     return 127
   fi
-  unfunction nvm node npm npx corepack
+  unfunction nvm node npm npx corepack yarn
   source "$nvm_script" || return $?
   [[ ! -s "$NVM_DIR/bash_completion" ]] || source "$NVM_DIR/bash_completion"
 }
@@ -50,6 +50,7 @@ node() { _load_nvm && node "$@"; }
 npm() { _load_nvm && npm "$@"; }
 npx() { _load_nvm && npx "$@"; }
 corepack() { _load_nvm && corepack "$@"; }
+yarn() { _load_nvm && yarn "$@"; }
 
 # Set the directory we want to store zinit and plugins
 ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
