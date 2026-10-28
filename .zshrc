@@ -32,7 +32,8 @@ export BAT_THEME="Visual Studio Dark+"
 
 export NVM_DIR="$HOME/.nvm"
 # Pay NVM's initialization cost on first use, not on every new terminal.
-_load_nvm() {
+# No leading underscore: Claude Code shell snapshots drop `_`-prefixed functions.
+lazy_load_nvm() {
   local nvm_script="$NVM_DIR/nvm.sh"
   if [[ ! -s "$nvm_script" ]] && command -v brew >/dev/null 2>&1; then
     nvm_script="$(brew --prefix)/opt/nvm/nvm.sh"
@@ -45,12 +46,12 @@ _load_nvm() {
   source "$nvm_script" || return $?
   [[ ! -s "$NVM_DIR/bash_completion" ]] || source "$NVM_DIR/bash_completion"
 }
-nvm() { _load_nvm && nvm "$@"; }
-node() { _load_nvm && node "$@"; }
-npm() { _load_nvm && npm "$@"; }
-npx() { _load_nvm && npx "$@"; }
-corepack() { _load_nvm && corepack "$@"; }
-yarn() { _load_nvm && yarn "$@"; }
+nvm() { lazy_load_nvm && nvm "$@"; }
+node() { lazy_load_nvm && node "$@"; }
+npm() { lazy_load_nvm && npm "$@"; }
+npx() { lazy_load_nvm && npx "$@"; }
+corepack() { lazy_load_nvm && corepack "$@"; }
+yarn() { lazy_load_nvm && yarn "$@"; }
 
 # Set the directory we want to store zinit and plugins
 ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
@@ -126,7 +127,8 @@ alias -g -- --help='--help 2>&1 | bat --language=help --style=plain'
 
 # Shell integrations
 eval "$(fzf --zsh)"
-eval "$(zoxide init --cmd cd zsh)"
+# Claude Code shell snapshots drop zoxide's chpwd hook, so keep its cd plain.
+[[ -n $CLAUDECODE ]] || eval "$(zoxide init --cmd cd zsh)"
 
 
 # opencode
