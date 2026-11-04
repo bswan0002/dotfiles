@@ -31,6 +31,13 @@ export BAT_THEME="Visual Studio Dark+"
 [[ $TERM_PROGRAM == rex ]] && export CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1
 
 export NVM_DIR="$HOME/.nvm"
+# Put the default Node on PATH without loading NVM, so `#!/usr/bin/env node` CLIs work in new shells.
+() {
+  [[ -r "$NVM_DIR/alias/default" ]] || return
+  local default_alias="$(<"$NVM_DIR/alias/default")"
+  local -a node_bins=("$NVM_DIR"/versions/node/v${default_alias#v}(|.*)/bin(N/nOn[1]))
+  (( $#node_bins )) && path=("$node_bins[1]" $path)
+}
 # Pay NVM's initialization cost on first use, not on every new terminal.
 # No leading underscore: Claude Code shell snapshots drop `_`-prefixed functions.
 lazy_load_nvm() {
