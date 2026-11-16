@@ -26,13 +26,11 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 export BAT_THEME="Visual Studio Dark+"
 
-# Rex renders images via libghostty but doesn't identify as Ghostty, so tell
-# Claude Code to use terminal images anyway.
-[[ $TERM_PROGRAM == rex ]] && export CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1
-
 export NVM_DIR="$HOME/.nvm"
 # Put the default Node on PATH without loading NVM, so `#!/usr/bin/env node` CLIs work in new shells.
 () {
+  # Claude Code shells run `setopt NO_BARE_GLOB_QUAL`; the (N/nOn[1]) qualifier below needs it.
+  setopt local_options bare_glob_qual
   [[ -r "$NVM_DIR/alias/default" ]] || return
   local default_alias="$(<"$NVM_DIR/alias/default")"
   local -a node_bins=("$NVM_DIR"/versions/node/v${default_alias#v}(|.*)/bin(N/nOn[1]))
