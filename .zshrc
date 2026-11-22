@@ -159,30 +159,13 @@ wtc() {
 
 # Remove current worktree, force-deleting the branch when its PR is merged
 wtr() {
-  local pr_state branch git_dir ref_status
-  local workspace_id="${HERDR_WORKSPACE_ID:-}"
-  branch="$(git symbolic-ref --quiet HEAD)" || branch=""
-  git_dir="$(git rev-parse --path-format=absolute --git-common-dir)" || return $?
+  local pr_state
   pr_state="$(gh pr view --json state --jq '.state' 2>/dev/null)" || pr_state=""
 
   if [[ "$pr_state" == "MERGED" ]]; then
-    wt remove -D --no-hooks "$@" || return $?
+    wt remove -D --no-hooks "$@"
   else
-    wt remove --no-hooks "$@" || return $?
-  fi
-
-  if [[ -n "$workspace_id" && -n "$branch" ]]; then
-    if git --git-dir="$git_dir" show-ref --verify --quiet "$branch"; then
-      echo "Branch still exists; leaving Herdr workspace open."
-    else
-      ref_status=$?
-      if [[ "$ref_status" -eq 1 ]]; then
-        herdr workspace close "$workspace_id"
-      else
-        echo "Could not confirm branch deletion; leaving Herdr workspace open." >&2
-        return "$ref_status"
-      fi
-    fi
+    wt remove --no-hooks "$@"
   fi
 }
 
