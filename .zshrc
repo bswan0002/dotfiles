@@ -49,7 +49,8 @@ lazy_load_nvm() {
   fi
   unfunction nvm node npm npx corepack yarn
   source "$nvm_script" || return $?
-  [[ ! -s "$NVM_DIR/bash_completion" ]] || source "$NVM_DIR/bash_completion"
+  # Completions fail in shells without compdef (Claude Code's); that must not stop the command.
+  [[ ! -s "$NVM_DIR/bash_completion" ]] || source "$NVM_DIR/bash_completion" || true
 }
 nvm() { lazy_load_nvm && nvm "$@"; }
 node() { lazy_load_nvm && node "$@"; }
